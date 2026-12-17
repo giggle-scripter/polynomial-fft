@@ -9,3 +9,8 @@ Point-value form represents a polynomial of degree-bound n by n pairs with disti
 The Lagrange implementation constructs the nodal polynomial P(x) as the product of all factors (x − xⱼ). For each xₖ it uses synthetic division to form P(x)/(x − xₖ), then weights its coefficients by yₖ divided by the product of all differences (xₖ − xⱼ) for j ≠ k. Constructing P and accumulating all weights both take Θ(n²) time, with Θ(n) working space.
 
 For A(x) = 1 + x and B(x) = 2 − x, the pointwise products at x = 0, 1, 2 are 2, 2, 0. The first two points also fit the constant polynomial 2. The third point determines the quadratic product 2 + x − x², whose coefficients agree with direct multiplication. In general, operands with n and m coefficients require n + m − 1 distinct points to recover the product. CLRS uses 2n points for equal degree-bound n.
+## 30.2 The DFT and FFT
+
+### Direct transforms
+
+The forward DFT evaluates A(x) at ωₙᵏ for k = 0, …, n − 1, with ωₙ = exp(2πi/n). By periodicity, the implementation looks up ωₙ raised to (jk mod n) in a table of n roots. The inverse uses the negative exponent and divides each sum by n. The summation lemma cancels terms from distinct indices and leaves n copies of the coefficient being recovered. Both direct transforms take Θ(n²) time and Θ(n) space.
