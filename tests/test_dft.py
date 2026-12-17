@@ -47,3 +47,15 @@ def test_summation_lemma(r):
     roots = dft([0, 1, 0, 0])
     expected = 4 if r % 4 == 0 else 0
     assert sum(root**r for root in roots) == pytest.approx(expected, abs=1e-12)
+
+
+def test_dft_linearity_and_input_immutability():
+    a = [1j, 2, -1, 3]
+    b = [1, 2j, -3j, 4]
+    original_a, original_b = a.copy(), b.copy()
+    alpha, beta = 2 + 1j, -3
+    combined = [alpha * x + beta * y for x, y in zip(a, b, strict=True)]
+    expected = [alpha * x + beta * y for x, y in zip(dft(a), dft(b), strict=True)]
+    np.testing.assert_allclose(dft(combined), expected, rtol=1e-12, atol=1e-12)
+    idft(a)
+    assert (a, b) == (original_a, original_b)
