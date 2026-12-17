@@ -19,3 +19,8 @@ The forward DFT evaluates A(x) at ωₙᵏ for k = 0, …, n − 1, with ωₙ =
 Writing A(x) = E(x²) + xO(x²) separates even and odd coefficient indices. The halving lemma maps the squared evaluation points onto the roots for the two half-size transforms. The paired evaluation points ωₙᵏ and −ωₙᵏ share the same square, so the same odd contribution is added for the first point and subtracted for the second.
 
 The recurrence T(n) = 2T(n/2) + Θ(n) gives Θ(n log n) time. The API copies its input, and the recursion allocates slices and outputs at each level. The live storage summed along a recursion path is geometric, with Θ(n) peak auxiliary storage and Θ(log n) frames. Total list allocation over the run is Θ(n log n) slots. The inverse uses the same recursion with the opposite sign, followed by one normalization pass.
+### Polynomial multiplication by FFT
+
+The convolution theorem gives the coefficient product by transforming both operands, multiplying their values pointwise, and applying the inverse. A length-N inverse returns circular coefficients, where powers with the same index modulo N are added together. For example, a length-2 transform of x multiplied pointwise by itself yields the constant 1 upon inversion because x² equals 1 at both evaluation points.
+
+For input lengths n and m, pad to the least power of two N ≥ L = n + m − 1 and return the first L coefficients. With both lengths n a power of two and n ≥ 2, this selects N = 2n as in CLRS. For growing N, the runtime is Θ(N log N), which is Θ((n + m) log(n + m)), and auxiliary storage is Θ(N).

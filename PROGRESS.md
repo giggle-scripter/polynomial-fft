@@ -13,7 +13,7 @@ Repository: [giggle-scripter/polynomial-fft](https://github.com/giggle-scripter/
 1Added point evaluation and quadratic Lagrange interpolation using synthetic division. Pointwise arithmetic is demonstrated by tests and the theory example. 30 passed in pytest. Ruff lint and format pass.2
 1Implemented direct DFT and IDFT with periodic root lookup and the CLRS sign convention. Tested three roots-of-unity lemmas. 46 passed in pytest. Ruff lint and format pass.2
 1Implemented the even/odd recursion and one-pass inverse normalization. Documented peak and cumulative allocation. 58 passed in pytest. Ruff lint and format pass.2
-| M5 | `feat: implement FFT-based polynomial multiplication` | Pending |
+1Implemented padded linear convolution with recursive transforms, preserving complex values and output length. Verified circular aliasing without padding. 77 passed in pytest. Ruff lint and format pass.2
 | M6 | `feat: implement bit-reversal permutation` | Pending |
 | M7 | `feat: implement iterative FFT and IFFT` | Pending |
 | M8 | `feat: integrate iterative FFT into polynomial multiplication` | Pending |
@@ -25,4 +25,4 @@ Repository: [giggle-scripter/polynomial-fft](https://github.com/giggle-scripter/
 
 Use the existing editable installation in the Windows `.venv`. The existing Git Credential Manager session authenticated the repository creation. The official small CSVs, metadata, PNGs, and PDFs are eligible for version control.
 
-Next: M5.
+Next: M6.
