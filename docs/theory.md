@@ -29,3 +29,8 @@ For input lengths n and m, pad to the least power of two N ≥ L = n + m − 1 a
 ### Bit reversal
 
 At each recursive split, the least significant remaining bit chooses the even or odd branch. The leaf order is therefore the order obtained by reversing the fixed-width binary indices. At n = 8 this gives [0, 4, 2, 6, 1, 5, 3, 7]. Reversing each of the log₂(n) bits for n indices takes Θ(n log n) time, and the permutation allocates a Θ(n) working copy.
+### Iterative FFT
+
+Each stage doubles the block size. For each pair in a block, the butterfly reads u from the first half and multiplies the corresponding second-half value by the twiddle factor to form t. It writes u + t and u − t to those same positions. Each block starts with twiddle 1 and advances by the primitive root for that stage. There are (n/2) log₂(n) butterflies, giving Θ(n log n) runtime including bit reversal. The butterflies and inverse scaling reuse the Θ(n) working copy.
+
+For input [0, 1, 2, 3, 4, 5, 6, 7], the bit-reversed copy is [0, 4, 2, 6, 1, 5, 3, 7]. Size-2 butterflies produce [4, −4, 8, −4, 6, −4, 10, −4]. At size 4 the blocks become [12, −4 − 4i, −4, −4 + 4i] and [16, −4 − 4i, −4, −4 + 4i]. At size 8, pairing 12 and 16 with twiddle 1 produces bins 0 and 4, namely 28 and −4. The other three pairs use successive powers of exp(2πi/8).

@@ -7,7 +7,12 @@ import numpy as np
 import pytest
 
 from polynomial_fft.dft import dft, idft
-from polynomial_fft.fft_iterative import bit_reverse_copy, reverse_bits
+from polynomial_fft.fft_iterative import (
+    bit_reverse_copy,
+    fft_iterative,
+    ifft_iterative,
+    reverse_bits,
+)
 from polynomial_fft.fft_recursive import fft_recursive, ifft_recursive
 
 
@@ -94,3 +99,33 @@ def test_bit_reverse_copy(n, expected):
 def test_bit_reverse_copy_rejects_invalid_lengths(values):
     with pytest.raises(ValueError, match="positive power of two"):
         bit_reverse_copy(values)
+
+
+@pytest.mark.parametrize("n", [1, 4, 8, 32, 1024])
+@pytest.mark.parametrize("complex_input", [False, True])
+def test_iterative_fft_references_and_round_trip(n, complex_input):
+    rng = Random(42)
+    values = [rng.random() for _ in range(n)]
+    if complex_input:
+        values = [complex(value, rng.random()) for value in values]
+    original = values.copy()
+    spectrum = fft_iterative(values)
+    inverse = ifft_iterative(values)
+    np.testing.assert_allclose(
+        spectrum, n * np.fft.ifft(values), rtol=1e-10, atol=1e-10
+    )
+    np.testing.assert_allclose(inverse, np.fft.fft(values) / n, rtol=1e-10, atol=1e-10)
+    assert spectrum == pytest.approx(fft_recursive(values), abs=1e-10)
+    assert inverse == pytest.approx(ifft_recursive(values), abs=1e-10)
+    if n <= 32:
+        assert spectrum == pytest.approx(dft(values), abs=1e-12)
+        assert inverse == pytest.approx(idft(values), abs=1e-12)
+    assert ifft_iterative(spectrum) == pytest.approx(original, abs=1e-10)
+    assert values == original
+
+
+@pytest.mark.parametrize("transform", [fft_iterative, ifft_iterative])
+@pytest.mark.parametrize("values", [[], [1, 2, 3]])
+def test_iterative_fft_rejects_invalid_lengths(transform, values):
+    with pytest.raises(ValueError, match="positive power of two"):
+        transform(values)

@@ -1,6 +1,8 @@
 """Iterative radix-2 transforms for nonempty power-of-two input lengths."""
 
+from cmath import exp
 from collections.abc import Sequence
+from math import tau
 from operator import index as integer_index
 
 from polynomial_fft.fft_recursive import _require_radix2_length
@@ -31,11 +33,33 @@ def bit_reverse_copy(values: Sequence[complex]) -> list[complex]:
     return result
 
 
+def _transform(values: Sequence[complex], sign: int) -> list[complex]:
+    result = bit_reverse_copy(values)
+    n = len(result)
+    for stage in range(1, n.bit_length()):
+        size = 1 << stage
+        half = size // 2
+        root = exp(sign * 1j * tau / size)
+        for start in range(0, n, size):
+            twiddle = 1 + 0j
+            for k in range(start, start + half):
+                u = result[k]
+                t = twiddle * result[k + half]
+                result[k] = u + t
+                result[k + half] = u - t
+                twiddle *= root
+    return result
+
+
 def fft_iterative(values: Sequence[complex]) -> list[complex]:
     """Compute the positive-exponent DFT with iterative butterfly stages."""
-    raise NotImplementedError
+    return _transform(values, 1)
 
 
 def ifft_iterative(values: Sequence[complex]) -> list[complex]:
     """Compute the negative-exponent inverse iteratively and scale by 1/n."""
-    raise NotImplementedError
+    result = _transform(values, -1)
+    n = len(result)
+    for k, value in enumerate(result):
+        result[k] = value / n
+    return result
