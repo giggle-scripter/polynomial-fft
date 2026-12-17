@@ -1,0 +1,28 @@
+# Project progress and handoff
+
+The current scope is the sequential algorithms in CLRS Chapter 30, correctness, numerical accuracy, and runtime experiments.
+
+Repository: [giggle-scripter/polynomial-fft](https://github.com/giggle-scripter/polynomial-fft) (private). Local branch: `main`.
+
+## Milestones
+
+| Milestone | Commit message | Status and verification |
+| --- | --- | --- |
+| M0 | `chore: initialize project` | Skeleton verified and staged for initial push. Python 3.13.13, pip check, 1 pytest test, and both Ruff checks pass. |
+| M1 | `feat: implement polynomial operations` | Pending |
+| M2 | `feat: implement point-value representation and interpolation` | Pending |
+| M3 | `feat: implement DFT and inverse DFT` | Pending |
+| M4 | `feat: implement recursive FFT and IFFT` | Pending |
+| M5 | `feat: implement FFT-based polynomial multiplication` | Pending |
+| M6 | `feat: implement bit-reversal permutation` | Pending |
+| M7 | `feat: implement iterative FFT and IFFT` | Pending |
+| M8 | `feat: integrate iterative FFT into polynomial multiplication` | Pending |
+| M9 | `test: validate correctness and numerical accuracy` | Pending |
+| M10 | `experiment: benchmark FFT and polynomial multiplication` | Pending |
+| M11 | `docs: finalize project and experimental results` | Pending |
+
+## Environment and next step
+
+Use the existing editable installation in the Windows `.venv`. The existing Git Credential Manager session authenticated the repository creation. The official small CSVs, metadata, PNGs, and PDFs are eligible for version control.
+
+Next: verify the initial push, then implement M1 polynomial arithmetic.
