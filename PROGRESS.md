@@ -18,13 +18,13 @@ Repository: [giggle-scripter/polynomial-fft](https://github.com/giggle-scripter/
 1Implemented in-place butterflies on a working copy, checked both transform directions, and recorded the n=8 stages. 107 passed in pytest. Ruff lint and format pass.2
 1Both multiplication backends share padding and interpolation. Retained recursive as the default to preserve the M5 API. 115 passed in pytest. Ruff lint and format pass.2
 1Verified DFT linearity and measured forward, round-trip, and product errors. CSV and PNG/PDF in results; zero reference norm is marked N/A. 116 passed in pytest. Ruff lint and format pass.2
-| M10 | `experiment: benchmark FFT and polynomial multiplication` | Pending |
+1Measured three runtime groups sequentially and saved raw repetitions, machine metadata, and three PNG/PDF figures. Added a CSV-based median, speedup, and accuracy summary. 116 passed in pytest. Ruff lint and format pass.2
 | M11 | `docs: finalize project and experimental results` | Pending |
 
 ## Environment and next step
 
 Use the existing editable installation in the Windows `.venv`. The existing Git Credential Manager session authenticated the repository creation. The official small CSVs, metadata, PNGs, and PDFs are eligible for version control.
 
-Next: M10.
+Next: M11.
 
 The parallel FFT circuit is reserved for the theory handoff. In the CLRS circuit model, bit reversal feeds log₂(n) stages of n/2 independent butterflies. The work is Θ(n log n) and the depth is Θ(log n).
