@@ -10,7 +10,7 @@ Repository: [giggle-scripter/polynomial-fft](https://github.com/giggle-scripter/
 | --- | --- | --- |
 | M0 | `chore: initialize project` | Skeleton commit 297f0e5 verified on origin/main. Python 3.13.13, pip check, 1 pytest test, and both Ruff checks pass. |
 1Implemented coefficient arithmetic and Horner evaluation, with fixed-length products. 19 passed in pytest. Ruff lint and format pass.2
-| M2 | `feat: implement point-value representation and interpolation` | Pending |
+1Added point evaluation and quadratic Lagrange interpolation using synthetic division. Pointwise arithmetic is demonstrated by tests and the theory example. 30 passed in pytest. Ruff lint and format pass.2
 | M3 | `feat: implement DFT and inverse DFT` | Pending |
 | M4 | `feat: implement recursive FFT and IFFT` | Pending |
 | M5 | `feat: implement FFT-based polynomial multiplication` | Pending |
@@ -25,4 +25,4 @@ Repository: [giggle-scripter/polynomial-fft](https://github.com/giggle-scripter/
 
 Use the existing editable installation in the Windows `.venv`. The existing Git Credential Manager session authenticated the repository creation. The official small CSVs, metadata, PNGs, and PDFs are eligible for version control.
 
-Next: M2.
+Next: M3.

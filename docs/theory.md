@@ -1,24 +1,11 @@
-# Theory outline
-
-The outline follows Chapter 30 of the 3rd edition of *Introduction to Algorithms*. Detailed explanations and proofs are scheduled for the corresponding implementation milestones.
+# Polynomials and the FFT
 
 ## 30.1 Representing polynomials
 
-- Coefficient form in ascending degree order and point-value form.
-- Uniqueness of interpolation and conversion between representations.
-- Horner evaluation and the cost of evaluating a polynomial at multiple points.
-- Direct coefficient multiplication and pointwise multiplication in point-value form.
+A vector of n coefficients stores powers in ascending order and has degree-bound n. The highest nonzero coefficient determines the degree, which is at most n − 1. Addition takes O(max(n, m)) time. Horner's method takes Θ(n) time per evaluation. Direct multiplication accumulates each pair of coefficients at index i + j in Θ(nm) time.
 
-## 30.2 The DFT and FFT
+Point-value form represents a polynomial of degree-bound n by n pairs with distinct abscissae. Evaluating at k points by Horner's method takes Θ(nk) time. Values can then be added or multiplied pairwise on the common set of points.
 
-- Complex roots of unity and their role in evaluation and interpolation.
-- Forward DFT with a positive exponent and inverse DFT with a negative exponent and `1/n` scaling.
-- Even/odd decomposition, radix-2 recursion, and asymptotic cost.
-- FFT-based polynomial multiplication via padding, transformation, pointwise products, and inverse transformation.
+The Lagrange implementation constructs the nodal polynomial P(x) as the product of all factors (x − xⱼ). For each xₖ it uses synthetic division to form P(x)/(x − xₖ), then weights its coefficients by yₖ divided by the product of all differences (xₖ − xⱼ) for j ≠ k. Constructing P and accumulating all weights both take Θ(n²) time, with Θ(n) working space.
 
-## 30.3 Efficient FFT implementations
-
-- Recursive traversal order and bit-reversal permutation.
-- Iterative stages, twiddle factors, and butterfly operations.
-- Runtime and memory considerations for the recursive and iterative FFT.
-- Interpreting the butterfly diagram as a data-flow network.
+For A(x) = 1 + x and B(x) = 2 − x, the pointwise products at x = 0, 1, 2 are 2, 2, 0. The first two points also fit the constant polynomial 2. The third point determines the quadratic product 2 + x − x², whose coefficients agree with direct multiplication. In general, operands with n and m coefficients require n + m − 1 distinct points to recover the product. CLRS uses 2n points for equal degree-bound n.
