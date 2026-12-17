@@ -37,9 +37,10 @@ def test_next_power_of_two_requires_integer():
         ([1j, 2, 3], [1, 2j], [1j, 0, 3 + 4j, 6j]),
     ],
 )
-def test_fft_product(a, b, expected):
+@pytest.mark.parametrize("backend", ["recursive", "iterative"])
+def test_fft_product(a, b, expected, backend):
     original_a, original_b = a.copy(), b.copy()
-    actual = multiply_fft(a, b)
+    actual = multiply_fft(a, b, backend=backend)
     assert actual == pytest.approx(expected, abs=1e-12)
     assert actual == pytest.approx(multiply_naive(a, b), abs=1e-12)
     assert len(actual) == len(a) + len(b) - 1
@@ -64,3 +65,18 @@ def test_insufficient_padding_wraps_the_quadratic_term():
     circular = ifft_recursive([value * value for value in at_roots])
     assert circular == pytest.approx([1, 0], abs=1e-12)
     assert multiply_fft(a, a) == pytest.approx([0, 0, 1], abs=1e-12)
+
+
+def test_fft_backends_agree_on_unequal_lengths():
+    rng = np.random.default_rng(42)
+    a = rng.standard_normal(19) + 1j * rng.standard_normal(19)
+    b = rng.standard_normal(25)
+    recursive = multiply_fft(a, b, backend="recursive")
+    iterative = multiply_fft(a, b, backend="iterative")
+    np.testing.assert_allclose(recursive, multiply_naive(a, b), atol=1e-10, rtol=1e-10)
+    np.testing.assert_allclose(iterative, recursive, atol=1e-10, rtol=1e-10)
+
+
+def test_fft_product_rejects_unknown_backend():
+    with pytest.raises(ValueError, match="backend"):
+        multiply_fft([1], [1], backend="other")
