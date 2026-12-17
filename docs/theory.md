@@ -14,3 +14,8 @@ For A(x) = 1 + x and B(x) = 2 − x, the pointwise products at x = 0, 1, 2 are 2
 ### Direct transforms
 
 The forward DFT evaluates A(x) at ωₙᵏ for k = 0, …, n − 1, with ωₙ = exp(2πi/n). By periodicity, the implementation looks up ωₙ raised to (jk mod n) in a table of n roots. The inverse uses the negative exponent and divides each sum by n. The summation lemma cancels terms from distinct indices and leaves n copies of the coefficient being recovered. Both direct transforms take Θ(n²) time and Θ(n) space.
+### Recursive FFT
+
+Writing A(x) = E(x²) + xO(x²) separates even and odd coefficient indices. The halving lemma maps the squared evaluation points onto the roots for the two half-size transforms. The paired evaluation points ωₙᵏ and −ωₙᵏ share the same square, so the same odd contribution is added for the first point and subtracted for the second.
+
+The recurrence T(n) = 2T(n/2) + Θ(n) gives Θ(n log n) time. The API copies its input, and the recursion allocates slices and outputs at each level. The live storage summed along a recursion path is geometric, with Θ(n) peak auxiliary storage and Θ(log n) frames. Total list allocation over the run is Θ(n log n) slots. The inverse uses the same recursion with the opposite sign, followed by one normalization pass.
