@@ -15,9 +15,10 @@ def horner_evaluate(coefficients: Sequence[complex], x: complex) -> complex:
     """Evaluate ascending-order coefficients at x in linear time."""
     if len(coefficients) == 0:
         raise ValueError("Coefficient vectors must be nonempty")
-    result = coefficients[-1]
-    for index in range(len(coefficients) - 2, -1, -1):
-        result = result * x + coefficients[index]
+    descending = reversed(coefficients)
+    result = next(descending)
+    for coefficient in descending:
+        result = result * x + coefficient
     return result
 
 

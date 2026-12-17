@@ -138,7 +138,6 @@ def plot(root: Path) -> None:
         for algorithm, name in [
             ("direct", "Direct DFT"),
             ("recursive", "Recursive FFT"),
-            ("iterative", "Iterative FFT"),
         ]:
             points = sorted(
                 (int(row["input_size"]), float(row["max_abs_error"]))

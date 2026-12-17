@@ -1,5 +1,6 @@
 """Tests for coefficient-form polynomial operations."""
 
+from collections import deque
 from importlib import import_module
 
 import pytest
@@ -106,3 +107,9 @@ def test_interpolation_rejects_invalid_inputs(points, values, message):
 def test_evaluate_at_points_rejects_empty_inputs(coefficients, points):
     with pytest.raises(ValueError, match="nonempty"):
         evaluate_at_points(coefficients, points)
+
+
+def test_horner_on_deque():
+    coefficients = deque([1, -2, 3])
+    assert horner_evaluate(coefficients, 2) == 9
+    assert list(coefficients) == [1, -2, 3]

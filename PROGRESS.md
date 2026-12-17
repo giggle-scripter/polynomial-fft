@@ -1,30 +1,32 @@
 # Project progress and handoff
 
-The current scope is the sequential algorithms in CLRS Chapter 30, correctness, numerical accuracy, and runtime experiments.
-
-Repository: [giggle-scripter/polynomial-fft](https://github.com/giggle-scripter/polynomial-fft) (private). Local branch: `main`.
+M0–M11 cover the sequential algorithms in CLRS Chapter 30, correctness, numerical accuracy, and runtime experiments. The private repository uses branch `main`. [giggle-scripter/polynomial-fft](https://github.com/giggle-scripter/polynomial-fft)
 
 ## Milestones
 
-| Milestone | Commit message | Status and verification |
+| Milestone | Commit | Verification and decisions |
 | --- | --- | --- |
-| M0 | `chore: initialize project` | Skeleton commit 297f0e5 verified on origin/main. Python 3.13.13, pip check, 1 pytest test, and both Ruff checks pass. |
-1Implemented coefficient arithmetic and Horner evaluation, with fixed-length products. 19 passed in pytest. Ruff lint and format pass.2
-1Added point evaluation and quadratic Lagrange interpolation using synthetic division. Pointwise arithmetic is demonstrated by tests and the theory example. 30 passed in pytest. Ruff lint and format pass.2
-1Implemented direct DFT and IDFT with periodic root lookup and the CLRS sign convention. Tested three roots-of-unity lemmas. 46 passed in pytest. Ruff lint and format pass.2
-1Implemented the even/odd recursion and one-pass inverse normalization. Documented peak and cumulative allocation. 58 passed in pytest. Ruff lint and format pass.2
-1Implemented padded linear convolution with recursive transforms, preserving complex values and output length. Verified circular aliasing without padding. 77 passed in pytest. Ruff lint and format pass.2
-1Implemented fixed-width bit reversal and the working copy permutation. Checked exact mappings and that applying the permutation twice recovers the input. 93 passed in pytest. Ruff lint and format pass.2
-1Implemented in-place butterflies on a working copy, checked both transform directions, and recorded the n=8 stages. 107 passed in pytest. Ruff lint and format pass.2
-1Both multiplication backends share padding and interpolation. Retained recursive as the default to preserve the M5 API. 115 passed in pytest. Ruff lint and format pass.2
-1Verified DFT linearity and measured forward, round-trip, and product errors. CSV and PNG/PDF in results; zero reference norm is marked N/A. 116 passed in pytest. Ruff lint and format pass.2
-1Measured three runtime groups sequentially and saved raw repetitions, machine metadata, and three PNG/PDF figures. Added a CSV-based median, speedup, and accuracy summary. 116 passed in pytest. Ruff lint and format pass.2
-| M11 | `docs: finalize project and experimental results` | Pending |
+| M0 | `297f0e5 chore: initialize project` | Verified the existing Python 3.13.13 environment and pushed the skeleton before implementation. Pip check, 1 test, and both Ruff checks passed. |
+| M1 | `9863c63 feat: implement polynomial operations` | Ascending coefficient arithmetic and Horner evaluation. 19 tests passed. |
+| M2 | `b7bf780 feat: implement point-value representation and interpolation` | Quadratic Lagrange interpolation by synthetic division, with pointwise arithmetic in tests and theory notes. 30 tests passed. |
+| M3 | `41f7ebf feat: implement DFT and inverse DFT` | Periodic root lookup, the CLRS signs, and roots-of-unity identities. 46 tests passed. |
+| M4 | `042c8f1 feat: implement recursive FFT and IFFT` | Even/odd recursion and inverse normalization. Documented peak and cumulative allocation. 58 tests passed. |
+| M5 | `3b89b4a feat: implement FFT-based polynomial multiplication` | Padded linear convolution with retained output length and complex values. Verified circular wraparound without padding. 77 tests passed. |
+| M6 | `2678b2c feat: implement bit-reversal permutation` | Fixed-width reversal and permutation checked through length 16. 93 tests passed. |
+| M7 | `6852e84 feat: implement iterative FFT and IFFT` | In-place butterfly stages on a working copy and an eight-point walkthrough. 107 tests passed. |
+| M8 | `37eaa72 feat: integrate iterative FFT into polynomial multiplication` | Both backends share padding and output logic. Recursive remains the default. 115 tests passed. |
+| M9 | `6ec9c23 test: validate correctness and numerical accuracy` | Recorded 109 accuracy rows and produced the accuracy figure. Zero reference norm is marked N/A. 116 tests passed. |
+| M10 | `6ace501 experiment: benchmark FFT and polynomial multiplication` | Recorded 365 raw timings from three groups with metadata. Added PNG/PDF figures and a CSV summary command. 116 tests passed. |
+| M11 | `docs: finalize project and experimental results` | 117 tests and both Ruff checks passed. All four smoke runs passed, the CSVs and metadata were validated, and all eight figures were reproduced byte-for-byte. |
 
-## Environment and next step
+## Artifacts and limits
 
-Use the existing editable installation in the Windows `.venv`. The existing Git Credential Manager session authenticated the repository creation. The official small CSVs, metadata, PNGs, and PDFs are eligible for version control.
+- [README.md](README.md) gives setup, checks, and reproduction commands. [Theory notes](docs/theory.md) cover conventions, cost, and worked examples.
+- [Raw CSVs and metadata](results/benchmarks/) and [figures](results/figures/) support the [experimental notes](docs/experiments.md). Run `python -m experiments.summarize` for all median, speedup, and error tables.
+- FFT arithmetic keeps complex floating-point output. The benchmarks describe one machine and show between-group and within-run timing variation. Testing covered the existing Windows Python 3.13 environment.
 
-Next: M11.
+## Handoff
 
-The parallel FFT circuit is reserved for the theory handoff. In the CLRS circuit model, bit reversal feeds log₂(n) stages of n/2 independent butterflies. The work is Θ(n log n) and the depth is Θ(log n).
+- Add the parallel FFT circuit to the theory section of the report. The CLRS circuit permutes inputs by bit reversal and performs log₂(n) stages of n/2 independent butterflies, for Θ(n log n) work and Θ(log n) depth.
+- Review the paper provided by the instructor and investigate FFT applications in Deep Learning and LLMs.
+- Write the Vietnamese LaTeX report using the existing skeleton and the recorded results.

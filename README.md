@@ -1,98 +1,66 @@
 # Polynomials and the FFT
 
-This university project follows Chapter 30 of *Introduction to Algorithms*, 3rd Edition (CLRS). It studies how coefficient and point-value representations lead to FFT-based polynomial multiplication, with an emphasis on mathematical correctness, readable implementations, reproducible experiments, and a Vietnamese academic report.
+This university project follows Chapter 30 of *Introduction to Algorithms*, 3rd edition (CLRS). It implements polynomial arithmetic in coefficient and point-value form, the direct DFT and two sequential radix-2 FFTs, then measures numerical accuracy and runtime. [CLRS Chapter 30](https://www.cs.mcgill.ca/~akroit/math/compsci/Cormen%20Introduction%20to%20Algorithms.pdf#page=919)
 
-## Current status
+## Algorithms and cost
 
-M0 sets up the installable Python package, typed algorithm interfaces, an import smoke test, experiment placeholders, and the LaTeX report skeleton. Algorithm implementations, correctness tests, measurements, and report content are planned for M1–M9. See [PROGRESS.md](PROGRESS.md) for the roadmap and handoff.
+| CLRS | Operation | Time | Extra storage including output |
+| --- | --- | --- | --- |
+| 30.1 | Coefficient addition | O(max(n, m)) | Θ(max(n, m)) |
+| 30.1 | Horner evaluation | Θ(n) | Θ(1) |
+| 30.1 | Evaluation at k points | Θ(nk) | Θ(k) |
+| 30.1 | Lagrange interpolation at n distinct points | Θ(n²) | Θ(n) |
+| 30.1 | Direct polynomial multiplication | Θ(nm) | Θ(n + m) |
+| 30.2 | Direct DFT and IDFT | Θ(n²) | Θ(n) |
+| 30.2 | Recursive FFT and IFFT | Θ(n log n) | Θ(n) peak |
+| 30.3 | Bit-reversal copy, iterative FFT and IFFT | Θ(n log n) | Θ(n) |
+| 30.2–30.3 | FFT polynomial multiplication | Θ(N log N) | Θ(N) |
 
-## Project structure
+Here n and m are input lengths and N is the least power of two at least n + m − 1. Logarithmic bounds describe growing inputs. The radix-2 transforms also handle length one. [Derivations and worked examples](docs/theory.md)
 
-```text
-polynomial-fft/
-├── .venv/                    # Local Python 3.13 environment
-├── .gitignore
-├── README.md
-├── PROGRESS.md
-├── pyproject.toml
-├── requirements.txt          # Pinned runtime environment
-├── requirements-dev.txt      # Pinned runtime and development environment
-├── src/polynomial_fft/       # Polynomial, DFT, FFT, and convolution interfaces
-├── tests/                    # Import smoke test and future test modules
-├── experiments/              # Benchmark, accuracy, and spectral demo placeholders
-├── results/
-│   ├── benchmarks/           # Raw CSV data will go here
-│   └── figures/              # Generated PNG and PDF figures will go here
-├── docs/                     # Theory outline and references
-└── report/                   # XeLaTeX entry point, bibliography, and section files
-```
+- Coefficients are ordered from degree zero upward. A vector of length n has degree-bound n, and its highest nonzero coefficient determines its degree. Use `[0]` for the zero polynomial. Input vectors must be nonempty.
+- The CLRS forward exponent is positive and unscaled. The inverse exponent is negative, with division by n. The corresponding references are `n * np.fft.ifft(x)` and `np.fft.fft(x) / n`. Direct transforms accept any positive length. Radix-2 transforms require a power of two.
+- `multiply_fft(a, b, backend="recursive")` is the default. Use `backend="iterative"` for the other backend. It pads internally and returns exactly n + m − 1 coefficients, including trailing zeros up to floating-point error. Public operations preserve their inputs.
+- FFT results retain complex values. Floating-point roundoff can leave small residuals on either component. Use scale-appropriate tolerances. Direct multiplication of Python integers gives an exact reference, and the Lagrange implementation is intended for small examples with distinct points.
 
-## Setup and checks
+## Setup and test
 
-Install Python 3.13 and run the commands below from the project root. NumPy and Matplotlib are runtime dependencies. The development requirements also install pytest and Ruff. For a runtime-only install, use `requirements.txt` in the installation command.
-
-If the commands below cannot find Python 3.13 and you have `uv`, create the environment with `uv venv .venv --python 3.13 --seed` and continue with the installation command for your platform.
-
-### Windows PowerShell
+Use Python 3.13 and run commands from the repository root. On Windows PowerShell, run the following commands.
 
 ```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -e .
-.\.venv\Scripts\python.exe -m pytest
-.\.venv\Scripts\python.exe -m ruff check .
+uv venv .venv --python 3.13 --seed
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt -e .
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
 ```
 
-### Linux
+Use an existing Python 3.13 virtual environment if available. With the standard launcher, use `py -3.13 -m venv .venv` in place of the `uv` command. On Linux use `python3.13 -m venv .venv` and `source .venv/bin/activate`, then run the same install and check commands.
 
-```bash
-python3.13 -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.txt -e .
-.venv/bin/python -m pytest
-.venv/bin/python -m ruff check .
-```
+## Reproduce the experiments
 
-## Planned algorithms
-
-| CLRS section | Planned work |
-| --- | --- |
-| 30.1 | Coefficient and point-value representations, Horner evaluation, and direct polynomial multiplication |
-| 30.2 | Direct DFT and inverse DFT, recursive radix-2 FFT and inverse FFT, and FFT-based polynomial multiplication |
-| 30.3 | Bit-reversal permutation, iterative butterfly stages, and iterative forward and inverse FFT |
-
-### Mathematical conventions
-
-- Store polynomial coefficients in ascending degree order. For example, `[2, 3, 5]` represents `2 + 3x + 5x²`.
-- Follow CLRS for the DFT. The forward transform uses `exp(+2πijk/n)` and is unscaled. The inverse uses `exp(-2πijk/n)` and divides the sum by `n`.
-- Require a nonempty input of power-of-two length for radix-2 FFT and inverse FFT.
-- Handle zero-padding inside `multiply_fft`. For nonempty inputs of lengths `m` and `n`, pad to a power of two of at least `m + n - 1` and return the first `m + n - 1` coefficients.
-- Use NumPy FFT only as a reference. With `norm="forward"`, `numpy.fft.ifft` gives the CLRS forward transform and `numpy.fft.fft` gives its inverse. [NumPy FFT conventions](https://numpy.org/doc/stable/reference/routines.fft.html)
-- Compare floating-point results with absolute and relative tolerances appropriate to the input scale and transform length.
-
-## Planned experiments
-
-1. Compare the direct DFT with the recursive and iterative FFTs in `benchmark_fft.py`.
-2. Compare naive and FFT-based polynomial multiplication in `benchmark_multiplication.py`.
-3. Compare the two FFT variants at larger input sizes in `benchmark_fft_variants.py`.
-4. Measure reference agreement and reconstruction error in `numerical_accuracy.py`.
-5. Demonstrate optional 2D Fourier-domain image processing inspired by spectral pooling in `spectral_demo.py`.
-
-Use random seed `42`, power-of-two input sizes, and five timed repetitions per configuration. Report the median elapsed time. Time only algorithm execution, with input generation and plotting outside the timed interval. Save raw benchmark measurements as CSV in `results/benchmarks/` and figures as PNG and PDF in `results/figures/`.
-
-## Build the report
-
-Use a TeX distribution with XeLaTeX, BibTeX, Vietnamese Babel support, and Latin Modern fonts. Run these commands from the project root on Windows or Linux.
+Run the following commands sequentially in the activated environment. The benchmarks measure one warm-up followed by five timed calls per algorithm and size. Timed calls include internal copies and, for FFT multiplication, padding through the final inverse and truncation. Input generation, CSV I/O, and plotting occur outside the timed interval.
 
 ```text
-cd report
-xelatex -interaction=nonstopmode -halt-on-error main.tex
-bibtex main
-xelatex -interaction=nonstopmode -halt-on-error main.tex
-xelatex -interaction=nonstopmode -halt-on-error main.tex
+python -m experiments.numerical_accuracy
+python -m experiments.benchmark_fft
+python -m experiments.benchmark_multiplication
+python -m experiments.benchmark_fft_variants
+python -m experiments.summarize
 ```
 
-The report entry point is `report/main.tex`. The build produces `report/main.pdf`.
+Each of the four experiment commands accepts `--quick` for a small run in `results/smoke/`. Use `--plot-only` with any of the four to regenerate its PNG and PDF from the saved CSV. This command regenerates the multiplication figure.
 
-## References
+```text
+python -m experiments.benchmark_multiplication --plot-only
+```
 
-- Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein. *Introduction to Algorithms*, 3rd ed., Chapter 30, 2009. [CLRS](https://www.cs.mcgill.ca/~akroit/math/compsci/Cormen%20Introduction%20to%20Algorithms.pdf)
-- Oren Rippel, Jasper Snoek, and Ryan P. Adams. *Spectral Representations for Convolutional Neural Networks*, 2015. [arXiv:1506.03767](https://arxiv.org/abs/1506.03767)
+Use `--output-dir PATH` to read or write results elsewhere. The summary command accepts the same option and reads all four CSVs from that results directory.
+
+## Files and scope
+
+- `src/polynomial_fft/` contains the typed algorithm implementations. `tests/` includes known answers, cross-implementation comparisons, and input validation.
+- `experiments/` contains the accuracy and timing scripts. Raw CSVs and per-run machine metadata are in [results/benchmarks/](results/benchmarks/), with PNGs and PDFs in [results/figures/](results/figures/).
+- [Experimental results](docs/experiments.md) records measured errors, runtimes, and the limits of the comparison. The timing and crossover values describe the tested machine, input sizes, and Python implementation.
+- [PROGRESS.md](PROGRESS.md) records M0–M11 and the handoff. The report skeleton, parallel FFT circuit theory, and applications in Deep Learning, LLMs, or spectral pooling are reserved for follow-up work.
