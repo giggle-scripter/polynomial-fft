@@ -24,3 +24,8 @@ The recurrence T(n) = 2T(n/2) + Θ(n) gives Θ(n log n) time. The API copies its
 The convolution theorem gives the coefficient product by transforming both operands, multiplying their values pointwise, and applying the inverse. A length-N inverse returns circular coefficients, where powers with the same index modulo N are added together. For example, a length-2 transform of x multiplied pointwise by itself yields the constant 1 upon inversion because x² equals 1 at both evaluation points.
 
 For input lengths n and m, pad to the least power of two N ≥ L = n + m − 1 and return the first L coefficients. With both lengths n a power of two and n ≥ 2, this selects N = 2n as in CLRS. For growing N, the runtime is Θ(N log N), which is Θ((n + m) log(n + m)), and auxiliary storage is Θ(N).
+## 30.3 Efficient FFT implementations
+
+### Bit reversal
+
+At each recursive split, the least significant remaining bit chooses the even or odd branch. The leaf order is therefore the order obtained by reversing the fixed-width binary indices. At n = 8 this gives [0, 4, 2, 6, 1, 5, 3, 7]. Reversing each of the log₂(n) bits for n indices takes Θ(n log n) time, and the permutation allocates a Θ(n) working copy.

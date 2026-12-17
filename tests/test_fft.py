@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from polynomial_fft.dft import dft, idft
+from polynomial_fft.fft_iterative import bit_reverse_copy, reverse_bits
 from polynomial_fft.fft_recursive import fft_recursive, ifft_recursive
 
 
@@ -54,3 +55,42 @@ def test_recursive_fft_singleton_and_nonsliceable_sequence():
 def test_recursive_fft_rejects_invalid_lengths(transform, values):
     with pytest.raises(ValueError, match="positive power of two"):
         transform(values)
+
+
+@pytest.mark.parametrize(
+    ("index", "width", "expected"),
+    [(0, 0, 0), (1, 1, 1), (2, 3, 2), (1, 4, 8), (6, 3, 3)],
+)
+def test_reverse_bits(index, width, expected):
+    assert reverse_bits(index, width) == expected
+
+
+@pytest.mark.parametrize(("index", "width"), [(-1, 3), (0, -1), (1, 0), (8, 3)])
+def test_reverse_bits_rejects_invalid_width_or_index(index, width):
+    with pytest.raises(ValueError, match="fit"):
+        reverse_bits(index, width)
+
+
+@pytest.mark.parametrize(
+    ("n", "expected"),
+    [
+        (1, [0]),
+        (2, [0, 1]),
+        (4, [0, 2, 1, 3]),
+        (8, [0, 4, 2, 6, 1, 5, 3, 7]),
+        (16, [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15]),
+    ],
+)
+def test_bit_reverse_copy(n, expected):
+    values = list(range(n))
+    result = bit_reverse_copy(values)
+    assert result == expected
+    assert bit_reverse_copy(result) == values
+    result[0] = -1
+    assert values == list(range(n))
+
+
+@pytest.mark.parametrize("values", [[], [1, 2, 3]])
+def test_bit_reverse_copy_rejects_invalid_lengths(values):
+    with pytest.raises(ValueError, match="positive power of two"):
+        bit_reverse_copy(values)
