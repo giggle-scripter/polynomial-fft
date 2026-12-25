@@ -99,19 +99,24 @@ def record_metadata(
 ) -> None:
     path = directory / "metadata.json"
     metadata = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    commit = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=RESULTS.parent,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    commit = None
+    if (RESULTS.parent / ".git").exists():
+        try:
+            commit = subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=RESULTS.parent,
+                capture_output=True,
+                text=True,
+                check=False,
+            ).stdout.strip() or None
+        except FileNotFoundError:
+            pass  # Git is optional for running benchmarks.
     sizes: dict[str, set[int]] = defaultdict(set)
     for row in rows:
         sizes[str(row["algorithm"])].add(int(row["input_size"]))
     metadata[name] = {
         "measured_at_utc": measured_at,
-        "implementation_commit": commit.stdout.strip() or None,
+        "implementation_commit": commit,
         "cpu": cpu_name(),
         "os": platform.platform(),
         "python": platform.python_version(),

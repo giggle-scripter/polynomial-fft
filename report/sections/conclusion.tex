@@ -1,8 +1,0 @@
-\section{Kết luận}
-\label{sec:conclusion}
-
-Dạng điểm--giá trị giúp chuyển phép nhân đa thức thành phép nhân tại từng điểm chung. Chọn các căn của đơn vị làm điểm đánh giá cho phép dùng FFT thuận và ngược để chuyển biểu diễn. FFT cơ số hai giảm chi phí từ $\Theta(n^2)$ của DFT trực tiếp xuống $\Theta(n\log n)$. Trong mô hình mạch, các cánh bướm cùng tầng chạy đồng thời và cho độ sâu $\Theta(\log n)$.
-
-Điểm quyết định khi cài đặt là phân biệt độ dài tích $L$ với độ dài biến đổi $N$. Đệm đủ để $N\ge L$ ngăn hiện tượng cuộn. Hai bản FFT dùng cùng công thức cánh bướm nhưng khác thứ tự thực hiện và cách tổ chức bộ nhớ. Trong nhóm đo FFT lớn, bản đệ quy có trung vị thấp hơn bản lặp ở cả mười kích thước. Với phép nhân, $128$ hệ số mỗi bên là cỡ đầu tiên cả hai bản FFT vượt cách trực tiếp trên lưới đã thử. Sai số tuyệt đối lớn nhất của tích trên hai nhóm hệ số nguyên là $3{,}711\cdot10^{-7}$.
-
-Để lựa chọn thuật toán cho dữ liệu mới, cần đo thêm các cặp đầu vào lệch độ dài và các kích thước sát bước nhảy của $N$. Đo riêng bước đảo bit và các tầng cánh bướm trên nhiều bộ dữ liệu sẽ giúp giải thích chênh lệch giữa hai bản FFT. Mô phỏng tuần tự đã kiểm chứng các cặp dây và kết quả trung gian của mạch FFT. Việc thực thi đồng thời các cánh bướm trên nhiều lõi và tích chập trên GPU vẫn là hướng nghiên cứu tiếp theo.

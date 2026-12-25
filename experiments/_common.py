@@ -56,7 +56,7 @@ def plot_series(
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(7.5, 4.6), layout="constrained")
+    fig, ax = plt.subplots(figsize=(8.5, 4.6), layout="constrained")
     for label, color, style, x, y in series:
         ax.plot(
             x, y, label=label, color=color, linestyle=style, marker="o", markersize=3.5
@@ -64,11 +64,13 @@ def plot_series(
     sizes = sorted({size for _, _, _, x, _ in series for size in x})
     ax.set_xscale("log", base=2)
     ax.set_yscale("log")
-    ax.set_xticks(sizes, [f"{size:,}" for size in sizes], rotation=25)
+    labels = [f"{size:,}".replace(",", "\u202f") for size in sizes]
+    ax.set_xticks(sizes, labels)
     ax.set(title=title, xlabel=x_label, ylabel=y_label)
     ax.grid(which="major", color="0.88")
     ax.legend(frameon=False, fontsize="small")
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path.with_suffix(".png"), dpi=180)
-    fig.savefig(path.with_suffix(".pdf"), metadata={"CreationDate": None})
+    with matplotlib.rc_context({"pdf.fonttype": 42}):
+        fig.savefig(path.with_suffix(".pdf"), metadata={"CreationDate": None})
     plt.close(fig)

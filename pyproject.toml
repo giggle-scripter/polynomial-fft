@@ -6,7 +6,6 @@ build-backend = "setuptools.build_meta"
 name = "polynomial-fft"
 version = "0.1.0"
 description = "Educational study of polynomials and the FFT from CLRS Chapter 30"
-readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = ["numpy>=2.1,<3", "matplotlib>=3.10,<4"]
 
@@ -18,6 +17,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 
 [tool.ruff]
 target-version = "py313"
