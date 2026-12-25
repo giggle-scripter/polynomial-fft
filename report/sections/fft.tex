@@ -1,4 +1,22 @@
 \section{Biến đổi Fourier nhanh}
 \label{sec:fft}
 
-\emph{Trình bày FFT đệ quy cơ số hai và phân tích độ phức tạp.}
+FFT cơ số hai tính DFT khi $n$ là lũy thừa của $2$. Với $n=1$, kết quả là chính giá trị đầu vào. Với $n\ge 2$, đặt $h=n/2$ và tách hệ số theo chỉ số chẵn và lẻ \cite[Mục~30.2]{cormen2009}.
+\[
+ E(x)=\sum_{j=0}^{h-1}a_{2j}x^j,\qquad
+ O(x)=\sum_{j=0}^{h-1}a_{2j+1}x^j,\qquad
+ A(x)=E(x^2)+xO(x^2).
+\]
+Gọi $E_k=E(\omega_h^k)$ và $O_k=O(\omega_h^k)$. Vì $(\omega_n^k)^2=\omega_h^k$ và $\omega_n^{k+h}=-\omega_n^k$, hai giá trị $Y_k$ và $Y_{k+h}$ dùng chung $E_k$ và $O_k$.
+\begin{equation}
+ \label{eq:butterfly}
+ t=\omega_n^k O_k,\qquad Y_k=E_k+t,\qquad Y_{k+h}=E_k-t,
+ \qquad 0\le k<h.
+\end{equation}
+Một bước kết hợp hai đầu vào thành hai đầu ra như \eqref{eq:butterfly} gọi là phép toán cánh bướm. Cài đặt khởi tạo hệ số quay bằng $1$, rồi nhân lần lượt với $\omega_n$ để nhận $\omega_n^k$. FFT ngược dùng cùng cấu trúc với $\omega_n^{-1}$ và chia mọi phần tử cho $n$ sau khi kết thúc đệ quy.
+
+\subsection{Tính đúng đắn và chi phí của bản đệ quy}
+
+Với $n=1$, đa thức hằng có cùng giá trị tại mọi điểm. Giả sử hai lời gọi độ dài $h$ trả đúng các giá trị $E_k,O_k$. Khi $k$ chạy từ $0$ đến $h-1$, hai chỉ số $k,k+h$ trong \eqref{eq:butterfly} phủ đúng một lần toàn bộ $n$ đầu ra. Vì thế phép ghép trả đúng DFT độ dài $n$. Theo quy nạp, kết quả đúng với mọi $n=2^p$, $p\ge0$.
+
+Mỗi lời gọi tạo hai bài toán con cỡ $n/2$ và thực hiện $\Theta(n)$ công việc để tách và ghép. Hệ thức $T(n)=2T(n/2)+\Theta(n)$ với $T(1)=\Theta(1)$ cho thời gian $\Theta(n\log n)$ khi $n$ tăng. Trong bản Python, tổng kích thước các danh sách được cấp phát trong cả quá trình là $\Theta(n\log n)$. Tại một thời điểm, các danh sách còn giữ dọc đường đệ quy có kích thước giảm theo cấp số nhân, nên bộ nhớ phụ cực đại là $\Theta(n)$. Ngăn xếp có $\Theta(\log n)$ khung lời gọi.

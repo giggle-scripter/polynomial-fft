@@ -1,9 +1,9 @@
 {
   "benchmark_fft": {
     "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
-    "implementation_commit": "6ec9c239e37f7f1c8e37ab4092e09a13b6cbe0f1",
+    "implementation_commit": "fb4bd1dabd92b9d585e4f7669752e9b00eae44d9",
     "input_data": "Complex values with independent standard-normal real and imaginary parts",
-    "measured_at_utc": "2026-12-17T13:52:47+00:00",
+    "measured_at_utc": "2026-12-17T18:44:36+00:00",
     "numpy": "2.5.5",
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.13.13",
@@ -45,9 +45,9 @@
   },
   "benchmark_fft_variants": {
     "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
-    "implementation_commit": "6ec9c239e37f7f1c8e37ab4092e09a13b6cbe0f1",
+    "implementation_commit": "fb4bd1dabd92b9d585e4f7669752e9b00eae44d9",
     "input_data": "Complex values with independent standard-normal real and imaginary parts",
-    "measured_at_utc": "2026-12-17T13:54:42+00:00",
+    "measured_at_utc": "2026-12-17T18:45:31+00:00",
     "numpy": "2.5.5",
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.13.13",
@@ -83,9 +83,9 @@
   },
   "benchmark_multiplication": {
     "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
-    "implementation_commit": "6ec9c239e37f7f1c8e37ab4092e09a13b6cbe0f1",
+    "implementation_commit": "fb4bd1dabd92b9d585e4f7669752e9b00eae44d9",
     "input_data": "Uniform integer coefficients in [-100, 100]",
-    "measured_at_utc": "2026-12-17T13:53:24+00:00",
+    "measured_at_utc": "2026-12-17T18:44:43+00:00",
     "numpy": "2.5.5",
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.13.13",

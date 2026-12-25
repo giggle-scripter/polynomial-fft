@@ -1,4 +1,29 @@
 \section{Biểu diễn đa thức}
 \label{sec:polynomial-representation}
 
-\emph{Trình bày dạng hệ số, dạng điểm--giá trị và phương pháp Horner.}
+\subsection{Dạng hệ số và quy tắc Horner}
+
+Dãy $(a_0,\ldots,a_{n-1})$ biểu diễn $A(x)=\sum_{j=0}^{n-1}a_jx^j$. Phần tử đầu tiên là hệ số của $x^0$. Nếu $A$ khác đa thức không, bậc của $A$ là chỉ số lớn nhất có hệ số khác không. Trong ký hiệu của CLRS, $n$ là chặn bậc (\emph{degree-bound}), tức là $\deg A<n$. Chương trình biểu diễn đa thức không bằng dãy $[0]$ và chấp nhận các hệ số không ở cuối dãy.
+
+Hàm \texttt{add\_polynomials} cộng theo chỉ số, coi hệ số còn thiếu của dãy ngắn hơn là $0$. Tổng có $\max(n,m)$ ô và được tính trong $\Theta(\max(n,m))$ thời gian. Chẳng hạn, cộng $[1,2]$ với $[3,4,5]$ cho $[4,6,5]$.
+
+Để tính $A(z)$ theo Horner, lấy $v=a_{n-1}$ rồi cập nhật $v\gets zv+a_j$ với $j=n-2,\ldots,0$. Sau khi xử lý đến $a_j$, ta có $v=\sum_{r=j}^{n-1}a_rz^{r-j}$. Bước tiếp theo nhân biểu thức này với $z$ và cộng $a_{j-1}$, nên bất biến vẫn đúng. Tại $j=0$ thu được $A(z)$ sau $n-1$ phép nhân và $n-1$ phép cộng. Thời gian là $\Theta(n)$ và bộ nhớ phụ là $\Theta(1)$ trên dãy hệ số thông thường.
+
+\subsection{Dạng điểm--giá trị và nội suy}
+
+Với $n$ điểm $x_0,\ldots,x_{n-1}$ phân biệt, các cặp $(x_k,A(x_k))$ xác định duy nhất đa thức có chặn bậc $n$. Nếu hai đa thức cùng khớp các giá trị này, hiệu của chúng có $n$ nghiệm và bậc nhỏ hơn $n$, nên hiệu là đa thức không. Đánh giá tại $k$ điểm bằng Horner mất $\Theta(nk)$ thời gian.
+
+Đặt $y_k=A(x_k)$. Công thức nội suy Lagrange là \cite[Mục~30.1]{cormen2009}
+\[
+ A(x)=\sum_{k=0}^{n-1} y_k
+       \prod_{\substack{0\le j<n\\ j\ne k}}\frac{x-x_j}{x_k-x_j}.
+\]
+Cài đặt lập $P(x)=\prod_{j=0}^{n-1}(x-x_j)$ một lần. Với mỗi $k$, dùng phép chia tổng hợp (\emph{synthetic division}) để lấy hệ số của $P(x)/(x-x_k)$, rồi nhân với $y_k/\prod_{j\ne k}(x_k-x_j)$ và cộng vào kết quả. Lập $P$ bằng cách nhân lần lượt với các thừa số bậc một mất $\Theta(n^2)$ thời gian. Mỗi số hạng nội suy mất $\Theta(n)$, nên cả thuật toán có thời gian $\Theta(n^2)$ và bộ nhớ phụ $\Theta(n)$.
+
+Trong \texttt{lagrange\_interpolate}, đặt $P(x)=\sum_{j=0}^n p_jx^j$ và $Q_k(x)=P(x)/(x-x_k)$. So sánh hệ số trong $P=(x-x_k)Q_k$ cho quy tắc tính lùi các hệ số của $Q_k$:
+\[
+ q_{n-1}=p_n,\qquad q_j=p_{j+1}+x_kq_{j+1},\quad j=n-2,\ldots,0.
+\]
+Đa thức $Q_k(x)/Q_k(x_k)$ bằng $1$ tại $x_k$ và bằng $0$ tại mọi điểm còn lại. Điều này giải thích công thức Lagrange và yêu cầu kiểm tra điểm trùng trước khi chia.
+
+Khi đã có giá trị của hai đa thức trên cùng $K$ điểm, cộng hoặc nhân từng cặp giá trị chỉ mất $\Theta(K)$ thời gian. Tuy nhiên, tích của hai đa thức có $n$ và $m$ hệ số cần $n+m-1$ điểm phân biệt để nội suy trong trường hợp tổng quát. Chẳng hạn, $A(x)=1+x$ và $B(x)=2-x$ cho các giá trị tích $2,2,0$ tại $x=0,1,2$. Hai giá trị đầu cũng khớp với đa thức hằng $2$. Điểm thứ ba xác định tích $2+x-x^2$ khi biết trước tích có bậc tối đa hai.

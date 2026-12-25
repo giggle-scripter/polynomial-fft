@@ -1,4 +1,139 @@
 \section{Thực nghiệm}
 \label{sec:experiments}
 
-\emph{Mô tả thiết kế thực nghiệm, độ chính xác số và thời gian chạy.}
+\subsection{Thiết lập}
+
+Ba nhóm đo thời gian chạy trên Windows~11, CPU Intel Core i7-13620H, Python~3.13.13 và NumPy~2.5.5. Ba nhóm đo dùng mã nguồn tại commit \href{https://github.com/giggle-scripter/polynomial-fft/commit/fb4bd1dabd92b9d585e4f7669752e9b00eae44d9}{\texttt{fb4bd1d}}, trước khi bổ sung mô phỏng mạch FFT. Tệp \texttt{metadata.json} ghi thời điểm bắt đầu ba nhóm từ 01:44 đến 01:45 ngày 18/12/2026 (UTC+7). Số liệu thời gian đến từ CSV của lần đo này. Số liệu sai số dùng tệp \texttt{numerical\_accuracy.csv} đã lưu cùng dự án.
+
+Mỗi nhóm khởi tạo bộ sinh số giả ngẫu nhiên một lần với hạt giống $42$. Ở mỗi kích thước, các thuật toán trong cùng nhóm dùng chung dữ liệu đã sinh sẵn. Hai nhóm biến đổi dùng vectơ phức có phần thực và phần ảo độc lập, phân phối chuẩn tắc. Nhóm nhân dùng hai đa thức cùng số hệ số $n$, với hệ số nguyên lấy đều trong $[-100,100]$.
+
+Sau một lần chạy làm nóng cho từng thuật toán ở mỗi kích thước, chương trình đo năm lần bằng \texttt{time.perf\_counter\_ns()} và lấy trung vị. Khoảng đo bao gồm các bản sao nội bộ. Với phép nhân bằng FFT, khoảng đo bắt đầu trước khi đệm và kết thúc sau khi cắt kết quả. Sinh dữ liệu, ghi CSV và vẽ hình nằm ngoài khoảng đo.
+
+\subsection{Kiểm thử và sai số số học}
+
+Cả 126 ca kiểm thử trong \texttt{tests/} đều đạt. Các ca kiểm thử bao gồm phép toán trên hệ số, nội suy tại các điểm phân biệt, các tính chất của căn đơn vị, tính tuyến tính của DFT, thứ tự đảo bit và đối chiếu hai bản FFT với kết quả biết trước, DFT trực tiếp hoặc NumPy. Các ca biên kiểm tra độ dài một, dãy rỗng, độ dài không hợp lệ và hiện tượng cuộn. Với $n\in\{1,2,4,8,32,1024\}$, nhóm kiểm tra cấu trúc từng tầng của mạch và đối chiếu đầu ra mô phỏng với FFT lặp, FFT đệ quy và $n\,\texttt{np.fft.ifft}(a)$ theo quy ước dấu của báo cáo. Một ca nhân dãy phức dài $19$ với dãy thực dài $25$ kiểm tra cả hai bản FFT trên cùng tích dài $43$ với $N=64$.
+
+Thí nghiệm riêng về sai số lưu $109$ dòng dữ liệu. Gọi $y$ là dãy tham chiếu và $\hat y$ là dãy tính được. Hai đại lượng sử dụng là
+\[
+ e_{\max} = \max_k |\hat y_k-y_k|,
+ \qquad e_2 = \frac{\|\hat y-y\|_2}{\|y\|_2}
+ \quad\text{khi }\|y\|_2>0.
+\]
+Với đầu vào chuẩn thực và phức, hai bản FFT được đo tại $n=2^4,\ldots,2^{12}$, còn DFT trực tiếp chỉ được đo đến $n=512$. Các phép biến đổi thuận đều đối chiếu với NumPy theo quy ước ở mục~\ref{sec:dft}. Với FFT rồi IFFT, tham chiếu là đầu vào ban đầu. Riêng dãy không dài $16$ cho $e_{\max}=0$ và $e_2$ không xác định, được ghi là \texttt{N/A}.
+
+Với phép nhân, tham chiếu là tích trực tiếp của hai dãy nguyên dài $n$ và $n/2+1$, trong đó $n$ chạy qua các lũy thừa hai từ $16$ đến $512$. Chẳng hạn, tại $n=512$, dãy thứ hai dài $257$, tích dài $768$ và $N=1\,024$. Thiết lập này khác với phép đo thời gian nhân hai dãy cùng độ dài.
+
+\begin{table}[!htbp]
+ \centering
+ \small
+ \begin{tabular}{@{}lrrr@{}}
+  \toprule
+  Phép so sánh và đầu vào & $n$ tại $\max e_{\max}$ & $\max e_{\max}$ & $\max e_2$ \\
+  \midrule
+  DFT trực tiếp với NumPy, phức     & $512$     & $9{,}335\cdot10^{-14}$ & $8{,}472\cdot10^{-16}$ \\
+  DFT trực tiếp với NumPy, thực     & $512$     & $7{,}260\cdot10^{-14}$ & $8{,}466\cdot10^{-16}$ \\
+  FFT với NumPy, phức               & $4\,096$  & $1{,}237\cdot10^{-11}$ & $2{,}930\cdot10^{-14}$ \\
+  FFT với NumPy, thực               & $4\,096$  & $9{,}075\cdot10^{-12}$ & $2{,}999\cdot10^{-14}$ \\
+  FFT rồi IFFT, phức                & $4\,096$  & $3{,}344\cdot10^{-13}$ & $4{,}844\cdot10^{-14}$ \\
+  FFT rồi IFFT, thực                & $4\,096$  & $2{,}354\cdot10^{-13}$ & $4{,}913\cdot10^{-14}$ \\
+  Nhân FFT với nhân trực tiếp, $[-10,10]$
+                                    & $512$     & $3{,}551\cdot10^{-11}$ & $2{,}170\cdot10^{-14}$ \\
+  Nhân FFT với nhân trực tiếp, $[-1000,1000]$
+                                    & $512$     & $3{,}711\cdot10^{-7}$  & $2{,}190\cdot10^{-14}$ \\
+  \bottomrule
+ \end{tabular}
+ \caption{Sai số lớn nhất trong mỗi nhóm đầu vào. Hai cột sai số lấy cực đại riêng theo toàn bộ các kích thước đã thử.}
+ \label{tab:accuracy}
+\end{table}
+
+Hai bản FFT cho cùng các chỉ số sai số trong CSV, nên Hình~\ref{fig:accuracy} chỉ vẽ một bản đại diện. Sai số tuyệt đối cực đại khi khôi phục dãy phức giảm từ $n=1\,024$ xuống $n=2\,048$ rồi tăng tại $n=4\,096$. Do phạm vi kích thước khác nhau, không thể dùng hai cực đại của DFT và FFT trong Bảng~\ref{tab:accuracy} để xếp hạng độ chính xác ở cùng $n$.
+
+Khi biên độ hệ số nguyên tăng từ $10$ lên $1\,000$, cực đại sai số tuyệt đối của tích tăng khoảng bốn bậc thập phân, còn sai số tương đối vẫn ở cỡ $10^{-14}$. Nếu biết tích thật có hệ số nguyên và sai số phần thực từng ô nhỏ hơn $1/2$, làm tròn gần nhất sẽ khôi phục đúng hệ số. Các mẫu đã đo thỏa điều kiện này, nhưng thí nghiệm không bảo đảm điều đó với mọi đầu vào.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.74\linewidth]{numerical_accuracy.pdf}
+ \caption{Sai số tuyệt đối cực đại của các phép biến đổi trên đầu vào phức.}
+ \label{fig:accuracy}
+\end{figure}
+
+\subsection{Thời gian chạy}
+
+Bảng~\ref{tab:runtime} trích kết quả từ $365$ phép đo gồm $120$ lần đo biến đổi, $145$ lần đo nhân đa thức và $100$ lần so sánh hai bản FFT ở cỡ lớn. Các kích thước liên tiếp trong mỗi nhóm tăng gấp đôi. Hệ số tăng tốc là tỉ số hai trung vị thời gian ở cùng kích thước trong cùng nhóm, tính trước khi làm tròn.
+
+\begin{table}[!htbp]
+ \centering
+ \small
+ \begin{tabular}{@{}llrrr@{}}
+  \toprule
+  Nhóm đo & $n$ & Trực tiếp (ms) & FFT đệ quy (ms) & FFT lặp (ms) \\
+  \midrule
+  Biến đổi           & $256$      & $7{,}6345$     & $0{,}3708$  & $0{,}3570$ \\
+  Biến đổi           & $2\,048$   & $587{,}2813$   & $3{,}1498$  & $4{,}3029$ \\
+  \midrule
+  Nhân đa thức       & $16$       & $0{,}0211$    & $0{,}1175$  & $0{,}1238$ \\
+  Nhân đa thức       & $64$       & $0{,}3351$    & $1{,}2741$  & $0{,}5357$ \\
+  Nhân đa thức       & $128$      & $2{,}0739$    & $1{,}7624$  & $1{,}4561$ \\
+  Nhân đa thức       & $2\,048$   & $1\,016{,}3347$ & $49{,}8492$ & $70{,}1633$ \\
+  Nhân đa thức       & $4\,096$   & $4\,258{,}1396$ & $88{,}2715$ & $124{,}3829$ \\
+  Nhân đa thức       & $8\,192$   & --- & $179{,}9672$ & $272{,}8991$ \\
+  \midrule
+  FFT kích thước lớn & $256$ & --- & $0{,}8061$ & $0{,}9658$ \\
+  FFT kích thước lớn & $131\,072$ & --- & $583{,}4092$ & $928{,}2446$ \\
+  \bottomrule
+ \end{tabular}
+ \caption{Trung vị thời gian. Nhóm biến đổi đo một DFT dài $n$. Nhóm nhân dùng $n$ hệ số mỗi bên và ba biến đổi dài $2n$ khi dùng FFT. Dấu gạch ngang chỉ trường hợp không đo.}
+ \label{tab:runtime}
+\end{table}
+
+\paragraph{DFT trực tiếp và FFT.}
+Nhóm này đo từ $n=16$ đến $n=2\,048$. Tại $n=2\,048$, FFT đệ quy nhanh gấp $186{,}45$ lần và FFT lặp nhanh gấp $136{,}48$ lần so với DFT trực tiếp. Xu hướng chung trong hình~\ref{fig:bench-fft} phù hợp với số phép toán bậc hai của DFT trực tiếp và $\Theta(n\log n)$ của FFT.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.74\linewidth]{benchmark_fft.pdf}
+ \caption{Trung vị thời gian của DFT trực tiếp và hai bản FFT tuần tự.}
+ \label{fig:bench-fft}
+\end{figure}
+
+\paragraph{Nhân đa thức.}
+Ở các kích thước thử đến $n=64$, nhân trực tiếp có trung vị thấp nhất. Tại $n=128$, lần đầu cả hai bản FFT có trung vị thấp hơn, với mức tăng tốc lần lượt là $1{,}18$ lần (đệ quy) và $1{,}42$ lần (lặp). Với $n=2\,048$, bản đệ quy tăng tốc $20{,}39$ lần cho toàn bộ phép nhân. Mức này khác $186{,}45$ lần ở phép đo một biến đổi vì phép nhân cần ba lượt biến đổi dài $4\,096$, kèm theo đệm, nhân từng điểm và cắt kết quả. Tại $n=4\,096$, mức tăng tốc của hai bản lần lượt là $48{,}24$ và $34{,}23$ lần. Hình~\ref{fig:bench-mult} chỉ có hai bản FFT tại $n=8\,192$ vì phép nhân trực tiếp dừng ở $n=4\,096$.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.74\linewidth]{benchmark_multiplication.pdf}
+ \caption{Trung vị thời gian của phép nhân trực tiếp và phép nhân bằng FFT.}
+ \label{fig:bench-mult}
+\end{figure}
+
+\paragraph{FFT đệ quy và FFT lặp.}
+Trong nhóm đo từ $n=256$ đến $n=131\,072$, bản đệ quy có trung vị thấp hơn ở cả mười kích thước (Hình~\ref{fig:bench-variants}). Tại $n=131\,072$, thời gian của bản lặp bằng khoảng $1{,}59$ lần thời gian của bản đệ quy. Tuy nhiên, tại $n=256$ trong nhóm có DFT trực tiếp, bản lặp lại nhanh hơn một chút. Hai nhóm được chạy riêng với các đầu vào sinh theo từng nhóm. Phép đo gộp cả bước đảo bit nên chưa thể quy chênh lệch thời gian cho riêng bước này.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.74\linewidth]{benchmark_fft_variants.pdf}
+ \caption{Trung vị thời gian của hai bản FFT trên nhóm kích thước lớn.}
+ \label{fig:bench-variants}
+\end{figure}
+
+\subsection{Giới hạn và cách đọc lại số liệu}
+
+Ở $n=128$, năm lần nhân trực tiếp mất từ $1{,}3805$ đến $2{,}4980$ ms, còn bản lặp mất từ $1{,}1500$ đến $2{,}5780$ ms. Hai khoảng chồng lấn dù trung vị khác nhau. Các cỡ từ $65$ đến $127$ chưa được đo. Hơn nữa, khi tăng từ $128$ lên $129$ hệ số mỗi bên, số ô cần trả tăng từ $255$ lên $257$ và $N$ tăng từ $256$ lên $512$. Vì thế không thể coi $128$ là ngưỡng cố định để chọn thuật toán.
+
+Từ thư mục gốc, có thể kiểm thử và đọc lại các CSV trong \texttt{results/benchmarks/} bằng hai lệnh sau. Lệnh thứ hai tính lại trung vị, hệ số tăng tốc và các cực đại sai số từ dữ liệu đã lưu.
+{\small
+\begin{verbatim}
+python -m pytest -q
+python -m experiments.summarize
+\end{verbatim}
+}
+Để đo lại mà vẫn giữ dữ liệu gốc, chạy lần lượt các mô-đun sau trong môi trường Python 3.13 đã cài dự án và các phụ thuộc phát triển.
+{\small
+\begin{verbatim}
+python -m experiments.numerical_accuracy --output-dir results/new
+python -m experiments.benchmark_fft --output-dir results/new
+python -m experiments.benchmark_multiplication --output-dir results/new
+python -m experiments.benchmark_fft_variants --output-dir results/new
+python -m experiments.summarize --output-dir results/new
+\end{verbatim}
+}

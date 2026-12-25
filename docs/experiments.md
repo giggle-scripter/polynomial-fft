@@ -2,7 +2,7 @@
 
 ## Setup
 
-The three timing runs started on December 17, 2026 between 20:52 and 20:54 in UTC+7. They used a Windows 11 machine with an Intel Core i7-13620H, Python 3.13.13, and NumPy 2.5.5. The algorithm revision at measurement was `6ec9c23`. The runs were sequential and used seed 42, one warm-up, and five timed repetitions per configuration. Each row in a runtime CSV is an individual timed call. [Per-run metadata](../results/benchmarks/metadata.json)
+The three timing runs started on December 18, 2026 between 01:44 and 01:45 in UTC+7. They used a Windows 11 machine with an Intel Core i7-13620H, Python 3.13.13, and NumPy 2.5.5. The algorithm revision at measurement was [`fb4bd1d`](https://github.com/giggle-scripter/polynomial-fft/commit/fb4bd1dabd92b9d585e4f7669752e9b00eae44d9), before circuit simulation was added. The runs were sequential and used seed 42, one warm-up, and five timed repetitions per configuration. Each row in a runtime CSV is an individual timed call. [Per-run metadata](../results/benchmarks/metadata.json)
 
 Timing used `time.perf_counter_ns()`. At each size in a run, all algorithms used the same pregenerated input. The transform runs used complex standard-normal inputs. The multiplication run used two equal-length vectors with uniform integer coefficients in [−100, 100]. Timings include internal copying, including the iterative bit-reversal pass. The multiplication timings include padding, both forward transforms, pointwise multiplication, inverse transformation, and output truncation. The `fft_size` column describes the padded length available to the FFT backends in that configuration.
 
@@ -29,13 +29,13 @@ Speedups divide two medians at the same input size within a group. The full tabl
 
 | Experiment | n | Direct or naive (ms) | Recursive (ms) | Iterative (ms) | Speedup |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Direct DFT vs FFT | 2,048 | 2,656.991 | 13.474 | 19.858 | 197.19× and 133.80× vs direct |
-| Polynomial multiplication | 16 | 0.093 | 0.483 | 0.533 | 0.19× and 0.17× vs naive |
-| Polynomial multiplication | 128 | 9.678 | 5.347 | 9.040 | 1.81× and 1.07× vs naive |
-| Polynomial multiplication | 4,096 | 7,696.969 | 196.527 | 268.234 | 39.16× and 28.70× vs naive |
-| FFT variants at larger sizes | 131,072 | — | 379.841 | 532.082 | Recursive 1.40× faster |
+| Direct DFT vs FFT | 2,048 | 587.2813 | 3.1498 | 4.3029 | 186.45× and 136.48× vs direct |
+| Polynomial multiplication | 16 | 0.0211 | 0.1175 | 0.1238 | 0.18× and 0.17× vs naive |
+| Polynomial multiplication | 128 | 2.0739 | 1.7624 | 1.4561 | 1.18× and 1.42× vs naive |
+| Polynomial multiplication | 4,096 | 4,258.1396 | 88.2715 | 124.3829 | 48.24× and 34.23× vs naive |
+| FFT variants at larger sizes | 131,072 | — | 583.4092 | 928.2446 | Iterative took 1.59× as long |
 
-- **Direct DFT vs FFT.** All three algorithms ran from length 16 to 2,048. The direct transform became markedly more expensive as n increased, consistent with the quadratic and n log n operation counts. Individual timings show substantial variation. For example, at n = 1,024 the recursive samples span 10.216–52.073 ms, and its median decreases at 2,048. Treat the measured speedups as observations of this run. [CSV](../results/benchmarks/benchmark_fft.csv) · [Figure](../results/figures/benchmark_fft.pdf)
+- **Direct DFT vs FFT.** All three algorithms ran from length 16 to 2,048. The direct transform became markedly more expensive as n increased, consistent with the quadratic and n log n operation counts. Individual timings show substantial variation. At n = 256 the iterative median was slightly lower than the recursive median in this run. Treat the measured speedups as observations of this run. [CSV](../results/benchmarks/benchmark_fft.csv) · [Figure](../results/figures/benchmark_fft.pdf)
 - **Polynomial multiplication.** The first measured crossover for both FFT backends is n = 128. The direct method leads through n = 64, where padding and three transforms contribute overhead for the FFT workflows. At n = 8,192 only the FFT backends were timed to limit the quadratic baseline's runtime. [CSV](../results/benchmarks/benchmark_multiplication.csv) · [Figure](../results/figures/benchmark_multiplication.pdf)
 - **FFT variants.** Recursive had the lower median at each tested size in the separate 256–131,072 sweep. This run includes the iterative variant's fixed-width bit-reversal pass, whose cost contributes to total runtime. The experiments do not isolate that cost or attribute the timing difference to it alone. [CSV](../results/benchmarks/benchmark_fft_variants.csv) · [Figure](../results/figures/benchmark_fft_variants.pdf)
 

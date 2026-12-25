@@ -12,6 +12,7 @@ from polynomial_fft.fft_iterative import (
     fft_iterative,
     ifft_iterative,
     reverse_bits,
+    trace_fft_circuit,
 )
 from polynomial_fft.fft_recursive import fft_recursive, ifft_recursive
 
@@ -129,3 +130,61 @@ def test_iterative_fft_references_and_round_trip(n, complex_input):
 def test_iterative_fft_rejects_invalid_lengths(transform, values):
     with pytest.raises(ValueError, match="positive power of two"):
         transform(values)
+
+
+def test_circuit_eight_point_example():
+    trace = trace_fft_circuit(range(8))
+    assert trace.bit_reversed == (0, 4, 2, 6, 1, 5, 3, 7)
+    assert [[(i, j) for i, j, _ in s.butterflies] for s in trace.stages] == [
+        [(0, 1), (2, 3), (4, 5), (6, 7)],
+        [(0, 2), (1, 3), (4, 6), (5, 7)],
+        [(0, 4), (1, 5), (2, 6), (3, 7)],
+    ]
+    assert trace.stages[0].output == (4, -4, 8, -4, 6, -4, 10, -4)
+    assert trace.stages[1].output == pytest.approx(
+        (12, -4 - 4j, -4, -4 + 4j, 16, -4 - 4j, -4, -4 + 4j)
+    )
+    assert (trace.output[0], trace.output[4]) == pytest.approx((28, -4))
+
+
+@pytest.mark.parametrize("n", [1, 2, 4, 8, 32, 1024])
+def test_circuit_structure_and_replay(n):
+    rng = np.random.default_rng(42)
+    values = (rng.standard_normal(n) + 1j * rng.standard_normal(n)).tolist()
+    original = values.copy()
+    trace = trace_fft_circuit(values)
+    assert values == original
+    assert trace.depth == n.bit_length() - 1
+    assert trace.work == n * trace.depth // 2
+    assert trace.bit_reversed == tuple(bit_reverse_copy(values))
+    previous = trace.bit_reversed
+    for s, stage in enumerate(trace.stages, start=1):
+        size = 1 << s
+        gates = stage.butterflies
+        assert len(gates) == n // 2
+        assert sorted(wire for i, j, _ in gates for wire in (i, j)) == list(range(n))
+
+        # Replay in reverse order using only the preceding layer's snapshot.
+        replay = [0j] * n
+        for i, j, weight in reversed(gates):
+            assert j == i + size // 2
+            assert i // size == j // size
+            expected = np.exp(2j * np.pi * (i % size) / size)
+            assert weight == pytest.approx(expected, rel=1e-12, abs=1e-12)
+            term = weight * previous[j]
+            replay[i], replay[j] = previous[i] + term, previous[i] - term
+        assert tuple(replay) == stage.output
+        previous = stage.output
+
+    for reference in (
+        fft_iterative(values),
+        fft_recursive(values),
+        n * np.fft.ifft(values),
+    ):
+        np.testing.assert_allclose(trace.output, reference, rtol=1e-10, atol=1e-10)
+
+
+@pytest.mark.parametrize("values", [[], [1, 2, 3]])
+def test_circuit_rejects_invalid_lengths(values):
+    with pytest.raises(ValueError, match="positive power of two"):
+        trace_fft_circuit(values)

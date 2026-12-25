@@ -1,4 +1,34 @@
 \section{Biến đổi Fourier rời rạc}
 \label{sec:dft}
 
-\emph{Định nghĩa DFT và DFT ngược theo quy ước dấu của CLRS.}
+\subsection{Căn của đơn vị}
+
+Đặt $\omega_n=\exp(2\pi i/n)$ với $i^2=-1$. Các số $\omega_n^k$ với $0\le k<n$ là $n$ nghiệm phân biệt của phương trình $x^n=1$. Ba tính chất dùng trong chương này là \cite[Mục~30.2]{cormen2009}
+\begin{align*}
+ \omega_{dn}^{dk}&=\omega_n^k && (d\text{ nguyên dương}),\\
+ (\omega_n^k)^2&=\omega_{n/2}^k && (n\text{ chẵn}),\\
+ \sum_{k=0}^{n-1}\omega_n^{kr}
+   &=\begin{cases}
+      n, & r\equiv 0\pmod n,\\
+      0, & r\not\equiv 0\pmod n.
+     \end{cases}
+\end{align*}
+Hai đẳng thức đầu theo định nghĩa số mũ. Với $n$ chẵn, $\omega_n^{n/2}=-1$ nên hai căn có chỉ số cách nhau $n/2$ đối nhau. Khi bình phương cả $n$ căn, mỗi căn bậc $n/2$ xuất hiện hai lần. Đẳng thức cuối là tổng cấp số nhân với công bội $q=\omega_n^r$, $r\in\mathbb Z$. Nếu $q=1$, mọi số hạng đều bằng $1$. Nếu $q\ne1$, tổng bằng $(1-q^n)/(1-q)=0$.
+
+\subsection{Biến đổi thuận và biến đổi ngược}
+
+Theo quy ước dấu của CLRS, DFT thuận dùng số mũ dương. Thành phần $Y_k$ là giá trị của $A$ tại $\omega_n^k$. DFT ngược dùng số mũ âm và hệ số $1/n$.
+\begin{align}
+ Y_k &= \sum_{j=0}^{n-1}a_j\omega_n^{jk}
+      = A(\omega_n^k), && 0\le k<n, \label{eq:dft}\\
+ a_j &= \frac{1}{n}\sum_{k=0}^{n-1}Y_k\omega_n^{-jk},
+      && 0\le j<n. \label{eq:idft}
+\end{align}
+Thay \eqref{eq:dft} vào vế phải của \eqref{eq:idft}, hệ số của $a_\ell$ là
+$n^{-1}\sum_{k=0}^{n-1}\omega_n^{k(\ell-j)}$. Tổng này bằng $1$ khi $\ell=j$ và bằng $0$ với mọi $\ell\ne j$ trong dãy. Do đó phép biến đổi ngược khôi phục hệ số.
+
+Viết $F_{kj}=\omega_n^{jk}$, ta có ma trận Vandermonde của phép đánh giá tại các căn đơn vị. Lập luận trên cho $F^*F=nI$, trong đó $F^*$ là chuyển vị liên hợp. Do đó $F^{-1}=F^*/n$ và $\|Fa\|_2=\sqrt n\|a\|_2$. Đẳng thức chuẩn này áp dụng trong số học chính xác. Nó không loại trừ sai số do làm tròn trong chương trình.
+
+Cài đặt trực tiếp tính $n$ tổng, mỗi tổng có $n$ số hạng. Bảng $n$ căn cho phép tra $\omega_n^{jk}$ tại vị trí $jk\bmod n$. Thời gian là $\Theta(n^2)$ và bộ nhớ phụ là $\Theta(n)$. Hai phép biến đổi trực tiếp nhận mọi độ dài dương.
+
+Với thiết lập mặc định, NumPy dùng số mũ âm cho chiều thuận và chia cho $n$ ở chiều ngược \cite{numpyfft}. Do đó chuẩn đối chiếu cho \eqref{eq:dft} là \texttt{n * numpy.fft.ifft(x)}, còn cho \eqref{eq:idft} là \texttt{numpy.fft.fft(x) / n}. Chẳng hạn, DFT theo CLRS của $(0,1,0,0)$ là $(1,i,-1,-i)$. Ví dụ này phát hiện sai dấu ngay tại $k=1$, trong khi phép thử thuận rồi ngược vẫn có thể đạt nếu cả hai chiều cùng bị đổi dấu.

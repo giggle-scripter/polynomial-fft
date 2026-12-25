@@ -39,7 +39,9 @@ __pycache__/
 /report/*.log
 /report/*.out
 /report/*.pdf
+!/report/main.pdf
 /report/*.synctex.gz
 /report/*.toc
 /report/*.xdv
 /results/smoke/
+/results/new/
